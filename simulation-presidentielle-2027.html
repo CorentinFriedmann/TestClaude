@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>France 2027-2032 simulée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un service infographie de soirée électorale, précis et équitable
+   IDEA les bulletins de vote posés sur la table : on en prend un et la France 2027-2032 se déroule
+   PICTURE un grand graphique où les sept avenirs sont tracés, celui choisi en gras, étiqueté en bout de ligne
+   COLOUR bande bleu Marianne #000091, papier blanc, encre noire ; sept teintes de séries validées
+   TYPE Archivo 800 pour les titres + Inter pour le texte et les chiffres
+   LAYOUT bande bleue : titre + bulletins ; puis réglages, graphique à gauche, fiche à droite ; téléphone : empilé */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1117);--ink:light-dark(#14161c,#eceef3);--mute:light-dark(#5a5f6a,#a6abb7);
+--line:light-dark(#e2e4ea,#2a2e3a);--soft:light-dark(#f3f4f8,#171a24);--acc:light-dark(#000091,#a9b2ff);
+--band:light-dark(#000091,#0c0f47);--paper:light-dark(#ffffff,#1b1e2b);--good:light-dark(#0a7a3a,#4cc77f);--bad:light-dark(#c2262e,#ff7a7f);
+--c-base:light-dark(#8a8f98,#7f848e);--c-lisnard:light-dark(#257de0,#338ced);--c-lepen:light-dark(#f47230,#e76624);--c-bardella:light-dark(#6a4ce2,#9887ef);
+--c-melenchon:light-dark(#ec4647,#eb6263);--c-aubry:light-dark(#00b894,#00a888);--c-ia:light-dark(#f2a600,#d28e05)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,50px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:800;margin-bottom:14px;text-wrap:balance}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 10px}
+a{color:var(--acc)}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:26px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px 44px;align-items:end}
+.top p.lead{max-width:68ch;color:#dfe3ff;font-size:16.5px}
+.top .note{color:#c4cbff;font-size:14px;margin-top:4px}
+.ballots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:26px}
+.ballot{all:unset;box-sizing:border-box;cursor:pointer;background:var(--paper);color:var(--ink);border-radius:3px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .18s ease,box-shadow .18s ease;min-height:132px}
+.ballot:hover{transform:translateY(-2px)}
+.ballot:focus-visible{outline:3px solid #ffd84a;outline-offset:3px}
+.ballot[aria-pressed=true]{transform:translateY(-6px);box-shadow:0 0 0 3px #fff,0 10px 18px rgba(0,0,0,.35)}
+.ballot .key{display:block;width:26px;height:4px;border-radius:2px}
+.ballot b{font-family:Archivo,Inter,sans-serif;font-size:17px;line-height:1.1;font-weight:800}
+.ballot small{font-size:13px;color:var(--mute);line-height:1.25}
+.ballot dl{margin:auto 0 0;display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:13px}
+.ballot dt{color:var(--mute)}
+.ballot dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctrl{border-bottom:1px solid var(--line);padding-top:18px;padding-bottom:14px;position:sticky;top:0;z-index:5;background:var(--bg)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.tab{flex:none;font:500 15px Inter,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.tab:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.knobs{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:10px;font-size:15px}
+.knobs label{display:flex;align-items:center;gap:10px;color:var(--mute)}
+.knobs output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;min-width:4.5ch}
+select{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:44px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--acc) var(--p,100%),var(--line) var(--p,100%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:3px solid var(--acc);margin-top:-8px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.chead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin-bottom:6px}
+.chead h3{font-size:20px}
+.chead span{color:var(--mute);font-size:14px}
+.fig{position:relative;height:430px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.fig svg text.lab{fill:var(--ink);cursor:pointer}
+.fig svg text.lab.on{font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.15);display:none;min-width:170px;z-index:3}
+.tip h4{margin:0 0 4px;font:600 13px Inter,sans-serif;color:var(--mute)}
+.tip div{display:grid;grid-template-columns:16px 1fr auto;gap:6px;align-items:center}
+.tip i{height:3px;border-radius:2px}
+.tip b{font-variant-numeric:tabular-nums}
+.tip div.on span{font-weight:700}
+.fiche h3{font-size:24px;font-weight:800;display:flex;align-items:center;gap:10px}
+.fiche .key{width:26px;height:4px;border-radius:2px;flex:none}
+.fiche .sub{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
+.kpi{padding:10px 10px 10px 0;border-bottom:1px solid var(--line)}
+.kpi:nth-child(odd){border-right:1px solid var(--line)}
+.kpi:nth-child(even){padding-left:14px}
+.kpi span{display:block;font-size:13px;color:var(--mute)}
+.kpi strong{display:block;font:800 clamp(24px,2.4vw,30px)/1.1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.kpi em.up{color:var(--good)}
+.kpi em.down{color:var(--bad)}
+.verdict{margin-top:14px;font-size:15.5px}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:8px}
+.chron ol{list-style:none;margin:0;padding:0}
+.chron li{display:grid;grid-template-columns:62px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.chron li>b{font:800 22px/1.1 Archivo,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.chron li p{margin:0 0 4px;font-size:15px}
+.chron li p.hot{font-weight:600}
+@media(min-width:900px){.chron{position:sticky;top:150px}}
+.mhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:500 15px Inter,sans-serif;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+.btn[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.mlist{list-style:none;padding:0;margin:8px 0 0}
+.mlist li{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.mlist input{width:22px;height:22px;margin:2px 11px;accent-color:var(--acc);cursor:pointer}
+.mlist label{cursor:pointer}
+.mlist label b{display:block;font-weight:600}
+.mlist label span{display:block;color:var(--mute);font-size:14px;line-height:1.4}
+.mlist .cost{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;text-align:right;font-size:15px}
+.mlist .cost small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.mlist li.off label b,.mlist li.off .cost{color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tags i{font-style:normal;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink)}
+.state{font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px;white-space:nowrap}
+.state.yes{background:var(--acc);color:var(--bg)}
+.state.no{border:1px solid var(--line);color:var(--mute)}
+.aibox{background:var(--soft);border-radius:8px;padding:14px 16px;margin:12px 0;font-size:15px}
+.aibox strong{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;vertical-align:bottom;white-space:normal;min-width:5.5em}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:600}
+td:first-child i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+tr.on td{background:var(--soft)}
+td.best{font-weight:700;color:var(--acc)}
+tbody tr{cursor:pointer}
+.method{columns:2 340px;column-gap:44px;font-size:15px}
+.method p,.method ul{break-inside:avoid}
+.method ul{padding-left:18px;margin:0 0 12px}
+.method code{font-size:13.5px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font:600 17px Archivo,Inter,sans-serif;min-height:44px;display:flex;align-items:center}
+.src li{margin-bottom:4px;overflow-wrap:anywhere}
+.foot{color:var(--mute);font-size:14px}
+@media(max-width:1100px){.ballots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.main,.lower,.hgrid{grid-template-columns:minmax(0,1fr)}.ctrl{position:static}.top p.lead{margin-top:0}}
+@media(max-width:600px){
+.ballots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:4px 16px 10px}
+.ballot{flex:0 0 150px;scroll-snap-align:start;min-height:108px}
+.top .note{display:none}
+.top p.lead{font-size:15px}
+.fig{height:330px}
+.knobs{gap:6px 18px}
+input[type=range]{width:140px}
+.mlist li{grid-template-columns:44px 1fr}
+.mlist .cost{grid-column:2;text-align:left}
+.mlist .cost small{display:inline;margin-left:6px}
+table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.ballot{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<div class="hgrid"><h1 id="title">Selon qui gouverne, la dette de 2032 change de plus de 20 points</h1>
+<div><p class="lead">Simulation de la France de 2027 à 2032 selon le programme de chaque candidat, appliqué tel qu'annoncé, puis gouvernée par une IA qui cherche le meilleur compromis entre dette, croissance, emploi et cohésion sociale. Choisissez un bulletin : il affiche la dette et le chômage en 2032.</p>
+<p class="note">Modèle simplifié à partir des programmes connus en décembre 2026 : des ordres de grandeur, pas une prévision. Martine Aubry n'est pas candidate : son programme est reconstitué à partir de ses positions.</p></div></div>
+<div class="ballots" id="ballots" role="group" aria-label="Choisir un scénario"></div>
+</div>
+</header>
+
+<section class="band ctrl" aria-label="Réglages">
+<div class="wrap">
+<div class="tabs" id="tabs" role="group" aria-label="Indicateur affiché"></div>
+<div class="knobs">
+<label for="respect">Programme appliqué <input type="range" id="respect" min="0" max="100" step="10" value="100"><output id="respectOut">100 %</output></label>
+<label for="shock">Choc extérieur <select id="shock"></select></label>
+<label for="sens">Réaction des marchés <select id="sens"><option value="0.5">Calme</option><option value="1" selected>Normale</option><option value="1.5">Nerveuse</option></select></label>
+</div>
+</div>
+</section>
+
+<main class="band" style="padding-top:22px">
+<div class="wrap">
+<div class="main">
+<div>
+<div class="chead"><h3 id="chartTitle">Dette publique</h3><span id="chartUnit">en % du PIB</span></div>
+<div class="fig" id="fig"><svg id="chart" role="img" aria-label="Graphique de l'indicateur choisi pour chaque scénario, 2026 à 2032" tabindex="0"></svg><div class="tip" id="tip"></div></div>
+</div>
+<div class="fiche" id="fiche" aria-live="polite"></div>
+</div>
+
+<div class="lower">
+<section class="chron" aria-labelledby="chronT">
+<h2 id="chronT">Le quinquennat, année par année</h2>
+<ol id="chron"></ol>
+</section>
+<section aria-labelledby="mesT">
+<div class="mhead"><h2 id="mesT">Le programme, mesure par mesure</h2><div class="btns" id="mbtns"></div></div>
+<div id="mintro"></div>
+<ul class="mlist" id="mlist"></ul>
+</section>
+</div>
+</div>
+</main>
+
+<section class="band" aria-labelledby="cmpT" style="padding-top:8px">
+<div class="wrap">
+<h2 id="cmpT">Les sept scénarios en 2032</h2>
+<p class="foot">Meilleure valeur de chaque colonne en couleur. Cliquez une ligne pour l'afficher. Moyennes calculées sur 2027-2032.</p>
+<div class="scroll"><table id="cmp"></table></div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="metT" style="padding-top:8px">
+<div class="wrap">
+<details open>
+<summary id="metT">Comment le modèle calcule</summary>
+<div class="method">
+<p><strong>Point de départ, fin 2026.</strong> Dette 118,5 % du PIB, déficit 5,2 %, croissance 0,5 %, chômage 8,2 %, taux à 10 ans 3,8 %, pauvreté 15,6 %, émissions 358 Mt CO₂e. Ces valeurs reprennent les ordres de grandeur publiés par l'INSEE, la Banque de France et le Sénat ; les sources ne concordent pas toutes au dixième près.</p>
+<p><strong>Calendrier.</strong> Élu en mai 2027, le président ne vote son premier vrai budget qu'à la fin de 2027 : la plupart des mesures démarrent en 2028, certaines (Smic, TVA) dès l'été 2027.</p>
+<p><strong>Chaque mesure</strong> est décrite par un coût ou une économie en % du PIB, un calendrier, un effet sur la demande (multiplicateur de 0,1 à 1), un effet sur la croissance potentielle, sur le chômage structurel, l'inflation, la pauvreté, les inégalités, le pouvoir d'achat médian, le climat social, la prime de risque exigée par les marchés et les émissions.</p>
+<ul>
+<li>Croissance = croissance potentielle (1 % par an) + effets d'offre des mesures + variation de l'écart de production, qui se résorbe de 25 % par an.</li>
+<li>Chômage = chômage structurel − 0,5 × écart de production (loi d'Okun).</li>
+<li>Taux à 10 ans = taux allemand (3 %) + écart qui dépend du déficit, de la dette, du climat social et des mesures jugées risquées ; au-delà de 2 points, l'écart s'emballe.</li>
+<li>Le taux moyen payé sur la dette rejoint le taux de marché de 13 % par an : la charge d'intérêts monte dans tous les scénarios.</li>
+<li>Dette = dette précédente ÷ (1 + croissance nominale) + déficit + opérations ponctuelles (nationalisations, cessions).</li>
+<li>Le curseur « Programme appliqué » réduit toutes les mesures d'un candidat dans la même proportion. L'IA applique toujours 100 % de ses choix.</li>
+</ul>
+<p><strong>L'IA</strong> choisit parmi 21 leviers, dont plusieurs sont repris des candidats (contribution des très hauts patrimoines, recul de l'âge, baisse des impôts de production). Elle teste les combinaisons et garde celle qui maximise un score : baisse de la dette, croissance, emploi, recul de la pauvreté, pouvoir d'achat, climat social apaisé et émissions, avec une pénalité lourde si la dette de 2032 dépasse un plafond. Les trois priorités changent les poids de ce score : il n'existe pas de « meilleure politique » sans choix de valeurs.</p>
+<p><strong>Limites.</strong> Les effets de chaque mesure sont discutés par les économistes ; les valeurs retenues sont au milieu des fourchettes usuelles (OFCE, Institut Montaigne, Cour des comptes, littérature sur les multiplicateurs). Les programmes évoluent, l'immigration, la sécurité et les institutions ne sont prises en compte que par leurs effets économiques, et le modèle ne prévoit ni guerre, ni dissolution, ni cohabitation.</p>
+</div>
+</details>
+<details>
+<summary>Sources</summary>
+<ul class="src foot">
+<li>Lisnard : <a href="https://lhemicycle.com/candidat/david-lisnard/">lhemicycle.com</a>, <a href="https://electionpresidentielle2027.com/actu/programme-lisnard-2027-economies-csg-retraites/">electionpresidentielle2027.com</a></li>
+<li>Rassemblement national : <a href="https://www.france-vote.fr/actualites/programme-rn-2027">france-vote.fr</a>, <a href="https://swipetonvote.fr/partis/rassemblement-national/programme/economie">swipetonvote.fr</a>, <a href="https://www.elyseescope.com/le-radar/jordan-bardella-programme-economie-2027">elyseescope.com (Bardella)</a></li>
+<li>Éligibilité de Marine Le Pen après l'appel du 7 juillet 2026 : <a href="https://lcp.fr/actualites/marine-le-pen-condamnee-dans-l-affaire-des-assistants-parlementaires-reste-eligible-pour">LCP</a>, <a href="https://www.leclubdesjuristes.com/justice/affaire-des-assistants-parlementaires-du-fn-coup-darret-a-la-candidature-de-marine-le-pen-16827/">Le Club des juristes</a></li>
+<li>Mélenchon : <a href="https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841">LCP</a>, <a href="https://www.institutmontaigne.org/presidentielle-2022/jean-luc-melenchon/retablir-la-retraite-a-60-ans-apres-40-ans-annees-de-cotisation/">Institut Montaigne (chiffrage 2022)</a></li>
+<li>Martine Aubry : <a href="https://www.franceinfo.fr/elections/presidentielle/presidentielle-2027-il-faut-une-gauche-la-plus-large-possible-mais-sans-jean-luc-melenchon-affirme-martine-aubry_7125198.html">franceinfo</a></li>
+<li>Situation économique : <a href="https://www.senat.fr/rap/l26-156-1/l26-156-1_mono.html">Sénat, rapport sur le PLF 2027</a>, <a href="https://www.carnetsdeleconomie.fr/Croissance-francaise-la-Banque-de-France-decrypte-les-trois-chocs-de-2026_a3094.html">Banque de France via Carnets de l'économie</a>, <a href="https://dettedelafrance.fr/deficit-public-france">dettedelafrance.fr</a></li>
+</ul>
+</details>
+</div>
+</section>
+
+<script>
+{
+/*MODEL-START*/
+const Y0=2026,N=6,YEARS=[2026,2027,2028,2029,2030,2031,2032];
+// Situation de départ fin 2026 (ordres de grandeur INSEE / Banque de France / Sénat)
+const B={gdp:3050,debt:118.5,gap:-0.6,us:7.85,gp:1.0,pi0:1.8,pb:-2.75,drift:-0.03,reff:1.85,bund:3.0,def:5.2,int:2.15,g:0.5,pov:15.6,gini:29.4,soc:50,socEq:44,co2:358,co2t:-6};
+const SHOCKS={
+ none:{n:'Aucun choc'},
+ recession:{n:'Récession mondiale en 2029',gap:{3:-2.2,4:-0.6},soc:{3:6}},
+ energie:{n:'Choc énergétique en 2028',pi:{2:2.5,3:0.8},gap:{2:-0.9,3:-0.3},soc:{2:8}},
+ marches:{n:'Crise de confiance sur la dette en 2028',spr:{2:1.2,3:0.8,4:0.4}}
+};
+const r6=(a)=>a;
+// Champs d'une mesure : c coût en % du PIB à pleine mise en œuvre (négatif = économie ou recette),
+// r calendrier 2027→2032 (part appliquée), k multiplicateur, s effet sur la croissance potentielle (pt/an),
+// u chômage structurel (pt), pi inflation ponctuelle (pt), pip inflation durable, pov pauvreté (pt),
+// gini inégalités (pt), pp pouvoir d'achat médian (%), soc tension sociale, spr prime de risque (pb),
+// co2 tendance d'émissions (Mt/an), stock dette ponctuelle (% PIB)
+const M={
+ lisnard:[
+  {id:'L1',n:'200 Md€ d\'économies d\'ici 2032',d:'Agences supprimées, moins d\'effectifs publics, fonctionnement et aides réduits ; 80 Md€ dès la première année.',c:-6.5,r:[0.05,0.4,0.55,0.7,0.85,1],k:0.75,s:0.04,pov:1.0,gini:0.8,pp:-1.5,soc:35,spr:-25},
+  {id:'L2',n:'120 Md€ rendus en salaire net',d:'Baisse des cotisations salariales et de la CSG sur les revenus du travail, financée par les économies.',c:3.9,r:[0,0.25,0.45,0.65,0.85,1],k:0.55,s:0.12,u:-0.5,pov:0.3,gini:0.5,pp:4.5,soc:-10,spr:10},
+  {id:'L3',n:'Baisse des impôts de production',d:'11,5 Md€ de moins pour les entreprises.',c:0.38,r:[0,0.5,1,1,1,1],k:0.3,s:0.05,u:-0.1,gini:0.05},
+  {id:'L4',n:'Retraite à 65 ans',d:'Report progressif de l\'âge légal, la réforme de 2023 est conservée.',c:-0.45,r:[0,0.15,0.35,0.55,0.75,0.95],k:0.6,s:0.10,u:0.15,pov:0.15,soc:16,spr:-5},
+  {id:'L5',n:'Pensions > 2 000 € désindexées',d:'Les pensions au-dessus de 2 000 € n\'augmentent plus avec l\'inflation.',c:-0.7,r:[0,0.2,0.4,0.6,0.8,1],k:0.5,gini:-0.1,pp:-0.3,soc:8},
+  {id:'L6',n:'Étage de retraite par capitalisation',d:'Trois points de cotisation placés dans des fonds : un coût de transition pour le régime par répartition.',c:0.6,r:[0,0.2,0.5,0.8,1,1],k:0.2,s:0.04,gini:0.1,soc:3},
+  {id:'L7',n:'Débureaucratisation',d:'Suppression de normes et d\'organismes, agence unique des retraites.',c:0,r:[0.1,0.3,0.5,0.7,0.85,1],s:0.08,soc:3}
+ ],
+ lepen:[
+  {id:'P1',n:'TVA à 5,5 % sur l\'énergie',d:'Électricité, gaz, carburants et fioul passent de 20 % à 5,5 % (15 à 18 Md€ par an).',c:0.55,r:[0.5,1,1,1,1,1],k:0.6,pi:-0.6,pov:-0.1,gini:-0.05,pp:0.9,soc:-8,spr:5,co2:0.8},
+  {id:'P2',n:'Abrogation de la réforme des retraites',d:'Retour à 62 ans, départ à 60 ans avec 40 annuités pour ceux qui ont commencé avant 20 ans.',c:0.8,r:[0.1,0.45,0.7,0.9,1,1],k:0.7,s:-0.10,u:-0.15,pov:-0.2,gini:-0.05,pp:0.3,soc:-10,spr:10},
+  {id:'P3',n:'Pensions indexées, minimum vieillesse relevé',d:'Garantie d\'indexation sur l\'inflation et revalorisation des petites pensions.',c:0.15,r:[0.3,1,1,1,1,1],k:0.9,pov:-0.3,gini:-0.1,pp:0.1,soc:-2},
+  {id:'P4',n:'Pas d\'impôt sur le revenu avant 30 ans',d:'Exonération d\'IR pour les actifs de moins de 30 ans.',c:0.2,r:[0,1,1,1,1,1],k:0.5,s:0.02,gini:0.05,pp:0.1,soc:-2},
+  {id:'P5',n:'Hausses de salaire sans cotisations patronales',d:'+10 % de salaire exonéré de charges jusqu\'à 3 Smic.',c:0.2,r:[0,0.6,1,1,1,1],k:0.5,pp:0.4,soc:-2},
+  {id:'P6',n:'Priorité nationale, moins d\'immigration',d:'Prestations et logement social réservés ou conditionnés, entrées réduites. Économies attendues, mais moins de main-d\'œuvre (BTP, soins, restauration) et contentieux constitutionnels.',c:-0.25,r:[0.1,0.5,0.8,1,1,1],k:0.6,s:-0.10,u:-0.05,pov:0.5,gini:0.2,soc:12,spr:10},
+  {id:'P7',n:'Contribution à l\'UE réduite',d:'Baisse unilatérale d\'environ 5 Md€, source de conflit avec Bruxelles.',c:-0.15,r:[0,0.5,1,1,1,1],k:0.3,spr:15},
+  {id:'P8',n:'Sortie du marché européen de l\'électricité',d:'Prix fondés sur le coût du nucléaire : factures plus basses, recettes d\'EDF en baisse.',c:0.1,r:[0,0.4,0.8,1,1,1],k:0.5,pi:-0.3,pp:0.4,soc:-3,spr:10},
+  {id:'P9',n:'Patriotisme économique',d:'Préférence nationale dans la commande publique, protections ciblées aux frontières.',c:0,r:[0,0.4,0.8,1,1,1],s:-0.05,u:-0.05,pip:0.2,soc:-1,spr:5},
+  {id:'P10',n:'Lutte contre la fraude',d:'Fraude sociale et fiscale : rendement réaliste retenu, bien en dessous des montants annoncés.',c:-0.15,r:[0,0.3,0.6,0.8,1,1],k:0.3,soc:1},
+  {id:'P11',n:'Nationalisation des autoroutes',d:'Rachat des concessions (~40 Md€ de dette), péages ensuite encaissés par l\'État.',c:-0.08,r:[0,0,1,1,1,1],stock:1.3,spr:5},
+  {id:'P12',n:'IFI remplacé par un impôt sur la fortune financière',d:'L\'immobilier sort de l\'assiette, les placements financiers y entrent.',c:-0.03,r:[0,1,1,1,1,1],s:-0.01,gini:-0.05}
+ ],
+ bardella:[
+  {id:'B1',n:'TVA à 5,5 % sur l\'énergie',d:'Électricité, gaz, carburants et fioul passent de 20 % à 5,5 %.',c:0.55,r:[0.5,1,1,1,1,1],k:0.6,pi:-0.6,pov:-0.1,gini:-0.05,pp:0.9,soc:-8,spr:5,co2:0.8},
+  {id:'B2',n:'Retraites : 60 ans pour les carrières longues',d:'60 ans avec 40 annuités pour ceux qui ont commencé tôt, 62 à 63 ans pour les autres.',c:0.55,r:[0.1,0.4,0.65,0.85,1,1],k:0.7,s:-0.07,u:-0.1,pov:-0.15,pp:0.2,soc:-8,spr:8},
+  {id:'B3',n:'Pas d\'impôt sur le revenu avant 30 ans',d:'Exonération d\'IR pour les moins de 30 ans.',c:0.2,r:[0,1,1,1,1,1],k:0.5,s:0.02,gini:0.05,pp:0.1,soc:-2},
+  {id:'B4',n:'Baisse des impôts de production',d:'Allègement de la C3S et de la CFE.',c:0.25,r:[0,0.5,1,1,1,1],k:0.3,s:0.04,u:-0.05,gini:0.03},
+  {id:'B5',n:'Priorité nationale, moins d\'immigration',d:'Mêmes effets que chez Marine Le Pen : économies, mais main-d\'œuvre en moins et contentieux.',c:-0.25,r:[0.1,0.5,0.8,1,1,1],k:0.6,s:-0.10,u:-0.05,pov:0.5,gini:0.2,soc:12,spr:10},
+  {id:'B6',n:'Contribution à l\'UE réduite',d:'Baisse unilatérale d\'environ 5 Md€.',c:-0.15,r:[0,0.5,1,1,1,1],k:0.3,spr:15},
+  {id:'B7',n:'Économies sur l\'État',d:'Agences, opérateurs et train de vie de l\'État (~12 Md€).',c:-0.4,r:[0,0.4,0.7,0.9,1,1],k:0.7,soc:4,spr:-5},
+  {id:'B8',n:'Lutte contre la fraude',d:'Rendement réaliste retenu (~6 Md€).',c:-0.2,r:[0,0.3,0.6,0.8,1,1],k:0.3,soc:1},
+  {id:'B9',n:'Sortie du marché européen de l\'électricité',d:'Prix fondés sur le coût du nucléaire.',c:0.1,r:[0,0.4,0.8,1,1,1],k:0.5,pi:-0.3,pp:0.4,soc:-3,spr:10},
+  {id:'B10',n:'Hausses de salaire sans cotisations patronales',d:'Exonération des augmentations de salaire.',c:0.15,r:[0,0.6,1,1,1,1],k:0.5,pp:0.3,soc:-2}
+ ],
+ melenchon:[
+  {id:'M1',n:'Smic à 1 700 € net',d:'Hausse d\'environ 18 % par décret : salaires et consommation en hausse, emplois peu qualifiés fragilisés.',c:0.3,r:[0.6,1,1,1,1,1],k:0.6,s:-0.04,u:0.6,pi:0.7,pov:-0.8,gini:-0.5,pp:1.6,soc:-10,spr:10},
+  {id:'M2',n:'Retraite à 60 ans à taux plein',d:'Retour à 62 ans puis 60 ans avec 40 annuités.',c:1.6,r:[0.1,0.4,0.65,0.85,1,1],k:0.7,s:-0.18,u:-0.25,pov:-0.3,gini:-0.1,pp:0.4,soc:-12,spr:20},
+  {id:'M3',n:'Hausse des cotisations retraite',d:'Financement partiel des retraites par les cotisations patronales.',c:-0.6,r:[0,0.3,0.6,0.8,1,1],k:0.5,s:-0.03,u:0.15,pp:-0.3,soc:2},
+  {id:'M4',n:'Blocage des prix de première nécessité',d:'Alimentation, énergie, carburants. Hypothèse : trois ans puis sortie progressive, avec rattrapage des prix.',c:0.3,r:[0.8,1,0.7,0.3,0,0],k:0.5,s:-0.04,pi:-1.0,pp:0.8,soc:-6,spr:5},
+  {id:'M5',n:'ISF rétabli, impôt sur le revenu à 14 tranches',d:'Fiscalité renforcée du capital et des gros héritages, baisse pour les tranches basses.',c:-0.9,r:[0,0.7,1,1,1,1],k:0.25,s:-0.08,gini:-0.8,pp:0.2,soc:2,spr:15},
+  {id:'M6',n:'Planification écologique',d:'Investissement public massif (~45 Md€ par an) : rénovation, transports, énergie.',c:1.5,r:[0.05,0.3,0.6,0.85,1,1],k:1.0,s:0.08,u:-0.3,co2:-7,soc:-3,spr:15},
+  {id:'M7',n:'Point d\'indice dégelé, recrutements publics',d:'Hôpital, école, services publics.',c:0.6,r:[0.2,0.6,0.85,1,1,1],k:0.9,u:-0.2,pov:-0.1,pp:0.4,soc:-6},
+  {id:'M8',n:'Garantie d\'autonomie et minima au seuil de pauvreté',d:'Revenu pour les jeunes et minima sociaux relevés.',c:0.5,r:[0,0.4,0.8,1,1,1],k:0.9,u:0.05,pov:-1.6,gini:-0.6,pp:0.15,soc:-4},
+  {id:'M9',n:'Désobéissance aux règles budgétaires européennes',d:'Sans respect des règles, la France perd le filet de sécurité de la BCE (TPI) : les taux montent.',c:0,r:[0.5,1,1,1,1,1],spr:50},
+  {id:'M10',n:'Renationalisations',d:'Autoroutes et pôle public de l\'énergie (~55 Md€ de dette).',c:-0.1,r:[0,0,0.5,1,1,1],stock:1.8,spr:10},
+  {id:'M11',n:'Constituante pour une VIe République',d:'Incertitude institutionnelle pendant la transition.',c:0,r:[0.3,1,1,1,1,1],s:-0.02,soc:3,spr:5}
+ ],
+ aubry:[
+  {id:'A1',n:'Taxe Zucman',d:'Impôt plancher de 2 % sur les patrimoines de plus de 100 M€ (rendement réduit par l\'évasion).',c:-0.25,r:[0,0.8,1,1,1,1],k:0.1,s:-0.02,gini:-0.2,soc:-3},
+  {id:'A2',n:'Retour progressif à 62 ans',d:'Abrogation de la réforme de 2023.',c:0.5,r:[0.1,0.4,0.7,0.9,1,1],k:0.7,s:-0.08,u:-0.1,pov:-0.1,pp:0.2,soc:-8,spr:8},
+  {id:'A3',n:'Contribution des revenus du capital',d:'Finance une partie des retraites.',c:-0.3,r:[0,0.6,1,1,1,1],k:0.2,s:-0.02,gini:-0.15},
+  {id:'A4',n:'Smic à 1 600 € net et conférence salariale',d:'Hausse d\'environ 11 %, négociations par branche.',c:0.12,r:[0.6,1,1,1,1,1],k:0.6,s:-0.01,u:0.2,pi:0.3,pov:-0.35,gini:-0.25,pp:0.7,soc:-5},
+  {id:'A5',n:'Plan d\'investissement climat',d:'Rénovation thermique et transports (~20 Md€ par an).',c:0.7,r:[0.05,0.3,0.6,0.85,1,1],k:1.0,s:0.04,u:-0.15,co2:-4,soc:-2},
+  {id:'A6',n:'Hôpital et école',d:'Recrutements et revalorisations.',c:0.4,r:[0.2,0.6,0.9,1,1,1],k:0.9,u:-0.1,pov:-0.1,pp:0.2,soc:-4},
+  {id:'A7',n:'Rabot des niches et économies ciblées',d:'Pour tenir la trajectoire européenne (~27 Md€).',c:-0.9,r:[0,0.35,0.6,0.8,1,1],k:0.5,pov:0.1,soc:5,spr:-10},
+  {id:'A8',n:'Taxation des très grosses successions',d:'Barème relevé au-delà de plusieurs millions d\'euros.',c:-0.15,r:[0,0.6,1,1,1,1],gini:-0.1,soc:1},
+  {id:'A9',n:'Semaine de 4 jours négociée',d:'Expérimentations par accords d\'entreprise.',c:0.05,r:[0,0.2,0.4,0.6,0.8,1],s:-0.03,u:-0.05,soc:-2}
+ ],
+ ia:[
+  {id:'I1',n:'Loi de programmation budgétaire contraignante',d:'Trajectoire votée pour 5 ans, contrôlée par une autorité indépendante.',c:0,r:[1,1,1,1,1,1],spr:-15,soc:1},
+  {id:'I2',n:'Revue des dépenses par les données',d:'Achats publics, doublons entre agences, immobilier de l\'État (~37 Md€ en 5 ans, hypothèse optimiste).',c:-1.2,r:[0.05,0.25,0.5,0.7,0.85,1],k:0.5,s:0.03,pov:0.1,soc:5,spr:-5},
+  {id:'I3',n:'Fraude détectée par croisement de données',d:'Fiscale et sociale (~12 Md€).',c:-0.4,r:[0.05,0.3,0.55,0.8,1,1],k:0.2,gini:-0.1,soc:1},
+  {id:'I4',n:'Rabot des niches fiscales inefficaces',d:'Les dispositifs mal évalués sont supprimés (~18 Md€).',c:-0.6,r:[0,0.35,0.65,0.9,1,1],k:0.4,s:-0.02,gini:-0.1,soc:5},
+  {id:'I5',n:'Âge de départ lié à l\'espérance de vie',d:'Un mois de plus par an après 64 ans, métiers pénibles protégés.',c:-0.25,r:[0,0.15,0.35,0.55,0.75,1],k:0.6,s:0.06,u:0.05,pov:0.05,soc:9},
+  {id:'I6',n:'Pensions > 2 000 € sous-indexées 3 ans',d:'-0,8 point par an par rapport à l\'inflation.',c:-0.5,r:[0,0.33,0.67,1,1,1],k:0.5,gini:-0.1,pp:-0.15,soc:6},
+  {id:'I7',n:'Contribution des très hauts patrimoines',d:'2 % au-delà de 100 M€.',c:-0.25,r:[0,0.8,1,1,1,1],k:0.1,s:-0.02,gini:-0.2,soc:-3},
+  {id:'I8',n:'Emploi des seniors et formation ciblée',d:'Accompagnement personnalisé, apprentissage recentré.',c:0.15,r:[0.1,0.4,0.7,1,1,1],k:0.6,s:0.05,u:-0.4,pov:-0.1,soc:-1},
+  {id:'I9',n:'Investissement productif ciblé',d:'École primaire, recherche, réseau électrique, nucléaire et renouvelables.',c:0.5,r:[0.05,0.3,0.6,0.85,1,1],k:1.0,s:0.08,u:-0.1,co2:-3,soc:-1},
+  {id:'I10',n:'Choc de simplification et de concurrence',d:'Logement, permis de construire, professions réglementées.',c:0,r:[0.1,0.3,0.55,0.8,1,1],s:0.10,u:-0.1,soc:4},
+  {id:'I11',n:'Fin du non-recours aux aides',d:'RSA et prime d\'activité versés automatiquement.',c:0.3,r:[0.1,0.5,1,1,1,1],k:0.9,u:0.03,pov:-1.0,gini:-0.3,pp:0.1,soc:-3},
+  {id:'I12',n:'Allègements de charges recentrés',d:'Fin des exonérations au-dessus de 2,5 Smic.',c:-0.15,r:[0,0.5,1,1,1,1],k:0.3,s:-0.01,u:0.05,soc:1},
+  {id:'I13',n:'Taxe carbone redistribuée',d:'Recettes rendues en chèque aux ménages modestes.',c:0,r:[0,0.3,0.6,0.8,1,1],pi:0.3,pov:-0.1,pp:0.1,co2:-6,soc:7},
+  {id:'I14',n:'TVA sociale',d:'+1 point de TVA, cotisations patronales baissées d\'autant.',c:0,r:[0,1,1,1,1,1],s:0.03,u:-0.15,pi:0.4,gini:0.1,pp:-0.3,soc:4},
+  {id:'I15',n:'Dépenses de l\'État gelées 2 ans',d:'Hors défense et intérêts, en euros courants.',c:-0.8,r:[0.2,0.6,1,1,1,1],k:0.8,pov:0.25,pp:-0.2,soc:8,spr:-5},
+  {id:'I16',n:'Baisse ciblée des impôts de production',d:'C3S supprimée.',c:0.25,r:[0,0.5,1,1,1,1],k:0.3,s:0.04,u:-0.05},
+  {id:'I17',n:'CSG +1 point sur tous les revenus',d:'Salaires, pensions et revenus du capital (~15 Md€), en deux étapes.',c:-0.5,r:[0,0.5,1,1,1,1],k:0.6,gini:-0.05,pp:-0.6,soc:7},
+  {id:'I18',n:'Année blanche',d:'Prestations, pensions et barèmes gelés pendant un an.',c:-0.6,r:[0,0,1,1,1,1],k:0.7,pov:0.4,gini:0.1,pp:-0.5,soc:10},
+  {id:'I19',n:'Un départ sur trois non remplacé dans l\'État',d:'Compensé par l\'automatisation des tâches administratives.',c:-0.4,r:[0,0.2,0.4,0.6,0.8,1],k:0.7,s:0.02,u:0.05,soc:6},
+  {id:'I20',n:'Cessions de participations de l\'État',d:'Ventes partielles (~35 Md€) affectées au remboursement de la dette, dividendes en moins.',c:0.03,r:[0,1,1,1,1,1],stock:-1.2,soc:2},
+  {id:'I21',n:'Plan logement',d:'Foncier public libéré, normes allégées, construction relancée.',c:0.2,r:[0.05,0.3,0.6,0.85,1,1],k:0.9,s:0.03,u:-0.1,pov:-0.2,pp:0.2,soc:-2}
+ ]
+};
+function sim(ms,o,H){
+ H=H||N;
+ const rs=o.respect,sens=o.sens,sh=SHOCKS[o.shock]||SHOCKS.none,n=ms.length;
+ const R={gdp:[B.gdp],debt:[B.debt],def:[B.def],g:[B.g],u:[B.us-0.5*B.gap],pi:[B.pi0+0.35*B.gap],oat:[0],pa:[0],pov:[B.pov],gini:[B.gini],soc:[B.soc],co2:[B.co2],int:[B.int],spread:[0],gp:[B.gp],F:[]};
+ let debt=B.debt,gap=B.gap,def=B.def,spread=0.30+0.10*(B.def-3)+0.010*(B.debt-90),reff=B.reff,pa=0,soc=B.soc,co2=B.co2,u=R.u[0];
+ R.spread[0]=spread;R.oat[0]=B.bund+spread;
+ const u0=u;let Fp=new Array(n).fill(0),gdp=B.gdp;
+ for(let i=1;i<=H;i++){
+  let cost=0,dem=0,sup=0,us=0,pio=0,pip=0,pov=0,gi=0,pp=0,so=0,spr=0,cc=0,st=0;const F=new Array(n);
+  for(let j=0;j<n;j++){const m=ms[j],f=m.r[Math.min(i,6)-1]*rs,d=f-Fp[j];F[j]=f;
+   cost+=m.c*f;dem+=(m.k||0)*m.c*d;sup+=(m.s||0)*f;us+=(m.u||0)*f;pio+=(m.pi||0)*d;pip+=(m.pip||0)*f;
+   pov+=(m.pov||0)*f;gi+=(m.gini||0)*f;pp+=(m.pp||0)*d;so+=(m.soc||0)*d;spr+=(m.spr||0)/100*Math.max(f,0.6*rs);cc+=(m.co2||0)*f;st+=(m.stock||0)*d;}
+  let sp=0.30+sens*(0.10*Math.max(0,def-3)+0.010*Math.max(0,debt-90)+spr+0.008*Math.max(0,soc-60))+((sh.spr&&sh.spr[i])||0);
+  if(sp>2)sp+=0.5*(sp-2);sp=Math.max(0.15,sp);
+  const gp=B.gp+sup-0.12*Math.max(0,spread-1.2);
+  const ngap=0.75*gap+dem-0.30*(sp-spread)+((sh.gap&&sh.gap[i])||0);
+  const g=gp+ngap-gap;
+  const nu=B.us+us-0.5*ngap;
+  const pi=B.pi0+0.35*ngap+pio+pip+((sh.pi&&sh.pi[i])||0);
+  const gn=(g+pi)/100;
+  reff=reff+0.13*(B.bund+sp-reff);
+  const int=reff/100*debt/(1+gn);
+  const pb=B.pb+B.drift*i+0.5*ngap-cost;
+  const ndef=-pb+int;
+  const ndebt=debt/(1+gn)+ndef+st;
+  const npa=pa+0.7*(g-0.3)+pp-0.3*Math.max(0,pi-2.5);
+  const npov=B.pov+pov+0.3*(nu-u0);
+  const ngini=B.gini+gi+0.15*(nu-u0);
+  let nsoc=0.6*soc+0.4*B.socEq+so+2.5*(nu-u)+3*Math.max(0,pi-2.5)-1.2*(npa-pa)+((sh.soc&&sh.soc[i])||0);
+  nsoc=Math.min(100,Math.max(0,nsoc));
+  co2=co2+B.co2t+cc;
+  gdp*=1+gn;R.gdp.push(gdp);
+  gap=ngap;u=nu;def=ndef;debt=ndebt;spread=sp;pa=npa;soc=nsoc;Fp=F;
+  R.debt.push(debt);R.def.push(def);R.g.push(g);R.u.push(u);R.pi.push(pi);R.oat.push(B.bund+sp);R.spread.push(sp);R.pa.push(pa);R.pov.push(npov);R.gini.push(ngini);R.soc.push(soc);R.co2.push(co2);R.int.push(int);R.gp.push(gp);R.F.push(F);
+ }
+ return R;
+}
+const avg=(a)=>a.slice(1).reduce((s,x)=>s+x,0)/(a.length-1);
+const PRIOS={
+ equilibre:{n:'Équilibre',w:{debt:1,g:1.5,u:1.5,pov:2,pa:0.5,soc:1.6,co2:0.5},cap:2},
+ dette:{n:'Désendettement d\'abord',w:{debt:3,g:1,u:1,pov:1,pa:0.2,soc:0.5,co2:0.2},cap:-4},
+ social:{n:'Cohésion sociale d\'abord',w:{debt:0.6,g:1.5,u:2,pov:4,pa:1.2,soc:2.5,co2:0.8},cap:4}
+};
+function score(R,w,cap){
+ const dD=R.debt[N]-R.debt[0];
+ let s=-w.debt*dD+w.g*6*avg(R.g)-w.u*2*(R.u[N]-R.u[0])-w.pov*3*(R.pov[N]-R.pov[0])+w.pa*0.5*R.pa[N]-w.soc*(0.25*(avg(R.soc)-45)+0.8*R.soc.slice(1).reduce((t,x)=>t+Math.max(0,x-65),0))-w.co2*0.05*(R.co2[N]-(B.co2+6*B.co2t));
+ if(dD>cap)s-=20*(dD-cap);
+ const tail=R.debt[N]-R.debt[N-1];if(tail>0)s-=8*tail;
+ return s;
+}
+function optimize(o,prio){
+ const L=M.ia,n=L.length,P=PRIOS[prio];
+ const ev=(sel)=>score(sim(L.filter((m,j)=>sel[j]),o),P.w,P.cap);
+ let seed=12345;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ let best=null,bs=-1e9;
+ for(let t=0;t<14;t++){
+  let sel=L.map(()=>t===0?false:t===1?true:rnd()<0.5),cur=ev(sel),imp=true;
+  while(imp){imp=false;for(let j=0;j<n;j++){sel[j]=!sel[j];const v=ev(sel);if(v>cur+1e-9){cur=v;imp=true;}else sel[j]=!sel[j];}}
+  if(cur>bs){bs=cur;best=sel.slice();}
+ }
+ return best;
+}
+/*MODEL-END*/
+const SC=[
+ {id:'base',n:'Fil de l\'eau',sh:'Fil de l\'eau',p:'Aucune réforme, politique inchangée'},
+ {id:'lisnard',n:'David Lisnard',sh:'Lisnard',p:'Nouvelle Énergie'},
+ {id:'lepen',n:'Marine Le Pen',sh:'Le Pen',p:'Rassemblement national'},
+ {id:'bardella',n:'Jordan Bardella',sh:'Bardella',p:'Rassemblement national'},
+ {id:'melenchon',n:'Jean-Luc Mélenchon',sh:'Mélenchon',p:'La France insoumise'},
+ {id:'aubry',n:'Martine Aubry',sh:'Aubry',p:'Gauche sociale-démocrate, programme reconstitué'},
+ {id:'ia',n:'Intelligence artificielle',sh:'IA',p:'Optimise sous contrainte de dette'}];
+const IND=[
+ {k:'debt',n:'Dette publique',u:'en % du PIB',d:1,b:-1,suf:' %'},
+ {k:'def',n:'Déficit public',u:'en % du PIB',d:1,b:-1,suf:' %'},
+ {k:'g',n:'Croissance',u:'PIB en volume, % par an',d:1,b:1,suf:' %'},
+ {k:'u',n:'Chômage',u:'en % de la population active',d:1,b:-1,suf:' %'},
+ {k:'pi',n:'Inflation',u:'% par an',d:1,b:0,suf:' %'},
+ {k:'oat',n:'Taux à 10 ans',u:'taux d\'emprunt de l\'État, %',d:1,b:-1,suf:' %'},
+ {k:'pa',n:'Pouvoir d\'achat',u:'revenu médian réel, % cumulé depuis 2026',d:1,b:1,suf:' %',sg:1},
+ {k:'pov',n:'Pauvreté',u:'taux de pauvreté, % de la population',d:1,b:-1,suf:' %'},
+ {k:'soc',n:'Climat social',u:'indice de tension de 0 (calme) à 100 (explosif)',d:0,b:-1,suf:''},
+ {k:'co2',n:'Émissions',u:'gaz à effet de serre, Mt CO₂e',d:0,b:-1,suf:' Mt'}];
+const $=(q)=>document.querySelector(q);
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=(x,d=1)=>{const v=Math.abs(x)<Math.pow(10,-d)/2?0:x;return v.toFixed(d).replace('.',',').replace('-','−');};
+const sgn=(x,d=1)=>(x>0.0499?'+':'')+fr(x,d);
+const col=(id)=>'var(--c-'+id+')';
+const st={sel:'lisnard',ind:'debt',respect:100,shock:'none',sens:1,prio:'equilibre',on:{}};
+let res={},aiSel=[],aiKey='',aiLong=null;
+const aiCache={};
+
+function msFor(id){
+ if(id==='base')return [];
+ if(id==='ia')return M.ia.filter((m,j)=>aiSel[j]);
+ return M[id].filter((m)=>st.on[m.id]!==false);
+}
+function run(){
+ const o={respect:st.respect/100,sens:st.sens,shock:st.shock},oa={respect:1,sens:st.sens,shock:st.shock};
+ const key=st.shock+'|'+st.sens+'|'+st.prio;
+ if(key!==aiKey){aiKey=key;aiSel=aiCache[key]||(aiCache[key]=optimize(oa,st.prio));
+  const L=sim(M.ia.filter((m,j)=>aiSel[j]),oa,24);aiLong=L;}
+ for(const s of SC)res[s.id]=sim(msFor(s.id),s.id==='ia'?oa:o);
+ render();
+}
+const v=(id,k,i)=>res[id][k][i===undefined?N:i];
+function render(){renderTitle();renderBallots();renderTabs();drawChart();renderFiche();renderChron();renderMeasures();renderTable();}
+
+function renderTitle(){
+ const c=SC.filter((s)=>s.id!=='base').map((s)=>({s,d:v(s.id,'debt')})).sort((a,b)=>a.d-b.d);
+ const lo=c[0],hi=c[c.length-1];
+ $('#title').textContent='En 2032, la dette irait de '+fr(lo.d,0)+' % du PIB ('+lo.s.sh+') à '+fr(hi.d,0)+' % ('+hi.s.sh+') selon qui gouverne';
+}
+function renderBallots(){
+ $('#ballots').innerHTML=SC.map((s)=>'<button class="ballot" data-id="'+s.id+'" aria-pressed="'+(st.sel===s.id)+'"><span class="key" style="background:'+col(s.id)+'"></span><b>'+esc(s.n)+'</b><small>'+esc(s.p)+'</small><dl><dt>Dette</dt><dd>'+fr(v(s.id,'debt'),0)+' %</dd><dt>Chômage</dt><dd>'+fr(v(s.id,'u'))+' %</dd></dl></button>').join('');
+}
+function renderTabs(){
+ $('#tabs').innerHTML=IND.map((x)=>'<button class="tab" data-k="'+x.k+'" aria-pressed="'+(st.ind===x.k)+'">'+esc(x.n)+'</button>').join('');
+}
+function nice(lo,hi,n){const span=hi-lo||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p,step=(f<1.5?1:f<3?2:f<7?5:10)*p;const a=Math.floor(lo/step)*step,b=Math.ceil(hi/step)*step,t=[];for(let x=a;x<=b+step/2;x+=step)t.push(+x.toFixed(6));return {t,step,a,b};}
+let hoverI=-1;
+function drawChart(){
+ const s=$('#chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const ind=IND.find((x)=>x.k===st.ind),narrow=W<520;
+ $('#chartTitle').textContent=ind.n;$('#chartUnit').textContent=ind.u;
+ const m={l:narrow?34:46,r:narrow?104:132,t:14,b:28},pw=W-m.l-m.r,ph=H-m.t-m.b;
+ let lo=1e9,hi=-1e9;for(const sc of SC)for(const x of res[sc.id][ind.k]){lo=Math.min(lo,x);hi=Math.max(hi,x);}
+ if(ind.k==='g'||ind.k==='pa'){lo=Math.min(lo,0);}
+ const pad=(hi-lo)*0.06||1;const ax=nice(lo-pad,hi+pad,narrow?4:6);
+ const X=(i)=>m.l+pw*i/N,Yf=(y)=>m.t+ph*(1-(y-ax.a)/(ax.b-ax.a));
+ let h='';
+ for(const t of ax.t){const y=Yf(t);h+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="'+(t===0?1.5:1)+'"/><text x="'+(m.l-8)+'" y="'+(y+4)+'" text-anchor="end">'+fr(t,ax.step<1?1:0)+'</text>';}
+ YEARS.forEach((yr,i)=>{if(narrow&&i%2)return;h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+yr+'</text>';});
+ const order=SC.filter((x)=>x.id!==st.sel).concat(SC.filter((x)=>x.id===st.sel));
+ for(const sc of order){const on=sc.id===st.sel,a=res[sc.id][ind.k];
+  const d=a.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Yf(y).toFixed(1)).join('');
+  h+='<path d="'+d+'" fill="none" stroke="'+col(sc.id)+'" stroke-width="'+(on?3.5:1.8)+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+(on?1:0.55)+'"'+(sc.id==='base'?' stroke-dasharray="6 5"':'')+'/>';
+  if(on)a.forEach((y,i)=>{h+='<circle cx="'+X(i)+'" cy="'+Yf(y)+'" r="4" fill="'+col(sc.id)+'" stroke="var(--bg)" stroke-width="2"/>';});}
+ const labs=SC.map((sc)=>({sc,y:Yf(res[sc.id][ind.k][N]),val:res[sc.id][ind.k][N]})).sort((a,b)=>a.y-b.y);
+ const gap=15;for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<gap)labs[i].y=labs[i-1].y+gap;
+ const over=labs[labs.length-1].y-(m.t+ph);if(over>0)for(const l of labs)l.y-=over;
+ for(let i=labs.length-2;i>=0;i--)if(labs[i+1].y-labs[i].y<gap)labs[i].y=labs[i+1].y-gap;
+ for(const l of labs){const on=l.sc.id===st.sel;h+='<line x1="'+(m.l+pw+4)+'" x2="'+(m.l+pw+14)+'" y1="'+l.y+'" y2="'+l.y+'" stroke="'+col(l.sc.id)+'" stroke-width="3"/><text class="lab'+(on?' on':'')+'" data-id="'+l.sc.id+'" x="'+(m.l+pw+18)+'" y="'+(l.y+4)+'">'+esc(narrow&&l.sc.id==='base'?'Tendance':l.sc.sh)+' '+fr(l.val,narrow&&Math.abs(l.val)>=100?0:ind.d)+'</text>';}
+ if(hoverI>=0){const x=X(hoverI);h+='<line x1="'+x+'" x2="'+x+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--mute)" stroke-width="1"/>';for(const sc of SC)h+='<circle cx="'+x+'" cy="'+Yf(res[sc.id][ind.k][hoverI])+'" r="'+(sc.id===st.sel?5:3.5)+'" fill="'+col(sc.id)+'" stroke="var(--bg)" stroke-width="2"/>';}
+ h+='<rect id="hit" x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="transparent"/>';
+ s.innerHTML=h;
+ s._geo={m,pw,ph,X,ind};
+ showTip();
+}
+function showTip(){
+ const t=$('#tip'),s=$('#chart');if(hoverI<0||!s._geo){t.style.display='none';return;}
+ const {m,pw,X,ind}=s._geo,rows=SC.map((sc)=>({sc,y:res[sc.id][ind.k][hoverI]})).sort((a,b)=>ind.b<0?a.y-b.y:b.y-a.y);
+ t.innerHTML='';const h4=document.createElement('h4');h4.textContent=ind.n+' en '+YEARS[hoverI];t.appendChild(h4);
+ for(const r of rows){const d=document.createElement('div');if(r.sc.id===st.sel)d.className='on';const i=document.createElement('i');i.style.background=col(r.sc.id);const sp=document.createElement('span');sp.textContent=r.sc.sh;const b=document.createElement('b');b.textContent=fr(r.y,ind.d)+ind.suf;d.append(i,sp,b);t.appendChild(d);}
+ t.style.display='block';const x=X(hoverI),tw=t.offsetWidth;let left=x+14;if(left+tw>s.clientWidth)left=x-tw-14;t.style.left=Math.max(0,left)+'px';t.style.top=m.t+'px';
+}
+function tile(label,val,sub,cls){return '<div class="kpi"><span>'+label+'</span><strong>'+val+'</strong><em class="'+(cls||'')+'">'+sub+'</em></div>';}
+function cmpCls(diff,better){if(Math.abs(diff)<0.05)return '';return (diff*better>0)?'up':'down';}
+function renderFiche(){
+ const id=st.sel,sc=SC.find((s)=>s.id===id),R=res[id],Bs=res.base,last=N;
+ const dd=R.debt[last]-Bs.debt[last],dg=avg(R.g)-avg(Bs.g),du=R.u[last]-Bs.u[last],dpa=R.pa[last]-Bs.pa[last],dpov=R.pov[last]-Bs.pov[last],doat=R.oat[last]-Bs.oat[last],ddef=R.def[last]-Bs.def[last];
+ const peak=Math.max(...R.soc.slice(1)),dpk=peak-Math.max(...Bs.soc.slice(1));
+ const vs=(x,d,u)=>id==='base'?'référence':'vs tendance : '+sgn(x,d)+u;
+ let h='<h3><span class="key" style="background:'+col(id)+'"></span>'+esc(sc.n)+'</h3><p class="sub">'+esc(sc.p)+(id==='ia'?' · priorité : '+esc(PRIOS[st.prio].n.toLowerCase()):'')+(id!=='base'&&id!=='ia'&&st.respect<100?' · programme appliqué à '+st.respect+' %':'')+'</p><div class="kpis">';
+ h+=tile('Dette 2032',fr(R.debt[last])+' %',vs(dd,1,' pt'),cmpCls(dd,-1));
+ h+=tile('Déficit 2032',fr(R.def[last])+' %',vs(ddef,1,' pt'),cmpCls(ddef,-1));
+ h+=tile('Croissance moyenne',fr(avg(R.g))+' %',vs(dg,1,' pt'),cmpCls(dg,1));
+ h+=tile('Chômage 2032',fr(R.u[last])+' %',vs(du,1,' pt'),cmpCls(du,-1));
+ h+=tile('Pouvoir d\'achat médian',sgn(R.pa[last])+' %',vs(dpa,1,' pt'),cmpCls(dpa,1));
+ h+=tile('Pauvreté 2032',fr(R.pov[last])+' %',vs(dpov,1,' pt'),cmpCls(dpov,-1));
+ h+=tile('Taux à 10 ans 2032',fr(R.oat[last])+' %',vs(doat,1,' pt'),cmpCls(doat,-1));
+ h+=tile('Tension sociale au plus fort',fr(peak,0)+' / 100',vs(dpk,0,''),cmpCls(dpk,-1));
+ h+='</div><p class="verdict">'+esc(verdict(id))+'</p>';
+ $('#fiche').innerHTML=h;
+}
+function verdict(id){
+ const R=res[id],Bs=res.base;
+ if(id==='base')return 'Sans réforme, la hausse des taux fait grimper la charge d\'intérêts de '+fr(R.int[0])+' % à '+fr(R.int[N])+' % du PIB : le déficit se creuse et la dette dépasse '+fr(Math.floor(R.debt[N]/5)*5,0)+' % en 2032.';
+ const parts=[],dd=R.debt[N]-Bs.debt[N],dpov=R.pov[N]-Bs.pov[N],du=R.u[N]-Bs.u[N],peak=Math.max(...R.soc.slice(1));
+ parts.push(dd<-1?'La dette finit '+fr(-dd,0)+' points sous la tendance':dd>1?'La dette finit '+fr(dd,0)+' points au-dessus de la tendance':'La dette suit la tendance');
+ const minG=Math.min(...R.g.slice(1));if(minG<0)parts.push('au prix d\'une récession en '+YEARS[R.g.indexOf(minG)]);
+ if(Math.max(...R.oat)>5)parts.push('avec des taux d\'emprunt au-delà de 5 %');
+ let s=parts.join(', ')+'. ';
+ const soc=[];if(dpov<-0.4)soc.push('la pauvreté recule de '+fr(-dpov)+' point'+(-dpov>=2?'s':''));if(dpov>0.4)soc.push('la pauvreté augmente de '+fr(dpov)+' point'+(dpov>=2?'s':''));
+ if(du<-0.2)soc.push('le chômage baisse');if(du>0.2)soc.push('le chômage monte');
+ if(soc.length)s+=soc.join(', ').replace(/^./,(c)=>c.toUpperCase())+'. ';
+ s+=peak>=65?'Le climat social devient explosif.':peak>=55?'La contestation est forte.':peak<35?'Le climat social s\'apaise.':'';
+ return s.trim();
+}
+function renderChron(){
+ const id=st.sel,R=res[id],ms=msFor(id),out=[];
+ let def3=false,s15=false,s25=false,int35=false,soc65=false,soc55=false,u75=false,calm=false;
+ const sh=SHOCKS[st.shock];
+ for(let i=1;i<=N;i++){
+  const ev=[];
+  if(ms.length){const started=ms.filter((m,j)=>R.F[i-1][j]>0&&(i===1||R.F[i-2][j]===0));if(started.length)ev.push(['Mise en œuvre : '+started.slice(0,3).map((m)=>m.n.charAt(0).toLowerCase()+m.n.slice(1)).join(', ')+(started.length>3?' et '+(started.length-3)+' autre'+(started.length>4?'s':''):'')+'.',0]);}
+  if(sh&&((sh.gap&&sh.gap[i])||(sh.pi&&sh.pi[i]>1)||(sh.spr&&sh.spr[i]>1))&&(i===1||!(sh.gap&&sh.gap[i-1])&&!(sh.spr&&sh.spr[i-1])))ev.push(['Choc extérieur : '+sh.n.toLowerCase()+'.',1]);
+  const g=R.g[i];if(g<0)ev.push(['Récession : le PIB recule de '+fr(-g)+' %.',1]);else if(g>=1.6)ev.push(['Croissance soutenue : +'+fr(g)+' %.',0]);
+  const sp=R.spread[i];
+  if(sp>=2.5&&!s25){s25=true;s15=true;ev.push(['Crise de la dette : l\'État emprunte à '+fr(R.oat[i])+' %. Un gouvernement réel serait poussé à changer de cap, comme en 1983.',1]);}
+  else if(sp>=1.5&&!s15){s15=true;ev.push(['Les marchés s\'inquiètent : taux à 10 ans à '+fr(R.oat[i])+' %, '+fr(sp)+' points au-dessus de l\'Allemagne.',1]);}
+  if(R.int[i]>=3.5&&!int35){int35=true;ev.push(['La charge d\'intérêts atteint '+fr(R.int[i])+' % du PIB, environ '+fr(R.int[i]*R.gdp[i]/100,0)+' Md€.',0]);}
+  if(R.def[i]<3&&!def3){def3=true;ev.push(['Le déficit repasse sous 3 % ('+fr(R.def[i])+' %).',1]);}
+  if(i>=2&&R.debt[i]<R.debt[i-1]&&R.debt[i-1]>=R.debt[i-2])ev.push(['La dette commence à baisser : '+fr(R.debt[i])+' % du PIB.',1]);
+  if(R.soc[i]>=65&&!soc65){soc65=true;soc55=true;ev.push(['Climat social explosif ('+fr(R.soc[i],0)+'/100) : grèves et manifestations massives.',1]);}
+  else if(R.soc[i]>=55&&!soc55){soc55=true;ev.push(['Contestation forte ('+fr(R.soc[i],0)+'/100).',0]);}
+  else if(R.soc[i]<=32&&!calm){calm=true;ev.push(['État de grâce : climat social apaisé ('+fr(R.soc[i],0)+'/100).',0]);}
+  if(R.u[i]<7.5&&!u75){u75=true;ev.push(['Le chômage passe sous 7,5 % ('+fr(R.u[i])+' %).',0]);}
+  if(R.pi[i]>=2.8)ev.push(['Inflation à '+fr(R.pi[i])+' %.',1]);
+  if(!ev.length)ev.push(['Croissance '+fr(g)+' %, chômage '+fr(R.u[i])+' %, déficit '+fr(R.def[i])+' %.',0]);
+  out.push('<li><b>'+YEARS[i]+'</b><div>'+ev.slice(0,4).map((e)=>'<p'+(e[1]?' class="hot"':'')+'>'+esc(e[0])+'</p>').join('')+'</div></li>');
+ }
+ $('#chron').innerHTML=out.join('');
+}
+function costTxt(m){const md=m.c*B.gdp/100;if(Math.abs(md)<0.5)return m.stock?'Dette '+sgn(m.stock*B.gdp/100,0)+' Md€':'Sans coût direct';return (md>0?'Coût ':'Gain ')+fr(Math.abs(md),0)+' Md€/an';}
+function tags(m){const t=[];if((m.s||0)>=0.03)t.push('↑ croissance');if((m.s||0)<=-0.03)t.push('↓ croissance');if((m.u||0)<=-0.1)t.push('↓ chômage');if((m.u||0)>=0.1)t.push('↑ chômage');if((m.pov||0)<=-0.2)t.push('↓ pauvreté');if((m.pov||0)>=0.2)t.push('↑ pauvreté');if((m.pp||0)>=0.4)t.push('↑ pouvoir d\'achat');if((m.pp||0)<=-0.4)t.push('↓ pouvoir d\'achat');if((m.spr||0)>=10)t.push('↑ taux');if((m.spr||0)<=-10)t.push('↓ taux');if((m.co2||0)<=-2)t.push('↓ CO₂');if((m.co2||0)>0)t.push('↑ CO₂');if((m.soc||0)>=8)t.push('contestée');if((m.soc||0)<=-6)t.push('populaire');if((m.pi||0)>=0.3||(m.pip||0)>=0.2)t.push('↑ prix');if((m.pi||0)<=-0.3)t.push('↓ prix');return t.map((x)=>'<i>'+esc(x)+'</i>').join('');}
+function renderMeasures(){
+ const id=st.sel;
+ if(id==='base'){$('#mbtns').innerHTML='';$('#mintro').innerHTML='<p>Aucune mesure nouvelle : impôts et dépenses suivent les règles actuelles. C\'est la référence à laquelle chaque fiche se compare. La dette monte surtout parce que la France refinance peu à peu sa dette à des taux plus élevés qu\'avant 2022.</p>';$('#mlist').innerHTML='';return;}
+ if(id==='ia'){
+  $('#mbtns').innerHTML=Object.keys(PRIOS).map((k)=>'<button class="btn" data-prio="'+k+'" aria-pressed="'+(st.prio===k)+'">'+esc(PRIOS[k].n)+'</button>').join('');
+  const kept=aiSel.filter(Boolean).length,y100=aiLong.debt.findIndex((d)=>d<100),R=res.ia;
+  const net=M.ia.reduce((t,m,j)=>t+(aiSel[j]?m.c*B.gdp/100:0),0);
+  $('#mintro').innerHTML='<div class="aibox"><p>L\'IA a testé les combinaisons de 21 leviers et en garde <strong>'+kept+'</strong>, pour un effort net de <strong>'+fr(-net,0)+' Md€ par an</strong> en 2032. Elle ne rembourse pas la dette en cinq ans : '+(R.debt[N]<R.debt[N-1]?'elle la stabilise vers '+fr(Math.max(...R.debt),0)+' % puis la fait baisser.':'elle ralentit sa hausse.')+' Avec les mêmes choix, la dette serait à <strong>'+fr(aiLong.debt[11],0)+' %</strong> en 2037 et '+(y100>0?'repasserait sous 100 % en <strong>'+(2026+y100)+'</strong>.':'ne repasserait pas sous 100 % avant 2050.')+'</p><p style="margin:0">Ce que le score ne voit pas : la légitimité. La Constitution confie le pouvoir à un président élu, et des réformes imposées sans vote déclenchent les tensions que le modèle mesure.</p></div>';
+  $('#mlist').innerHTML=M.ia.map((m,j)=>'<li class="'+(aiSel[j]?'':'off')+'"><span class="state '+(aiSel[j]?'yes':'no')+'" style="margin-top:2px;justify-self:center">'+(aiSel[j]?'Retenu':'Écarté')+'</span><label><b>'+esc(m.n)+'</b><span>'+esc(m.d)+'</span><span class="tags">'+tags(m)+'</span></label><span class="cost">'+costTxt(m)+'</span></li>').join('');
+  $('#mlist').querySelectorAll('li').forEach((li)=>{li.style.gridTemplateColumns='76px 1fr auto';});
+  return;
+ }
+ const L=M[id],on=L.filter((m)=>st.on[m.id]!==false).length;
+ $('#mbtns').innerHTML='<button class="btn" data-all="1">Tout cocher</button><button class="btn" data-all="0">Tout décocher</button>';
+ const net=L.reduce((t,m)=>t+(st.on[m.id]!==false?m.c*B.gdp/100:0),0);
+ $('#mintro').innerHTML='<p class="foot">'+on+' mesure'+(on>1?'s':'')+' sur '+L.length+' appliquée'+(on>1?'s':'')+'. Bilan direct à pleine application : '+(net>=0?'coût net de ':'économie nette de ')+fr(Math.abs(net),0)+' Md€ par an, avant effets sur la croissance et les taux. Décochez une mesure pour voir ce qu\'elle change.</p>';
+ $('#mlist').innerHTML=L.map((m)=>{const ok=st.on[m.id]!==false;return '<li class="'+(ok?'':'off')+'"><input type="checkbox" id="m-'+m.id+'" data-m="'+m.id+'"'+(ok?' checked':'')+'><label for="m-'+m.id+'"><b>'+esc(m.n)+'</b><span>'+esc(m.d)+'</span><span class="tags">'+tags(m)+'</span></label><span class="cost">'+costTxt(m)+'<small>'+(m.r[0]>0?'dès 2027':'à partir de '+(2027+m.r.findIndex((x)=>x>0)))+'</small></span></li>';}).join('');
+}
+function renderTable(){
+ const cols=[
+  ['Dette 2032 (% PIB)',(id)=>v(id,'debt'),-1,1],['Déficit 2032 (% PIB)',(id)=>v(id,'def'),-1,1],['Croissance moy. (%)',(id)=>avg(res[id].g),1,2],['Chômage 2032 (%)',(id)=>v(id,'u'),-1,1],
+  ['Inflation moy. (%)',(id)=>avg(res[id].pi),0,1],['Taux 10 ans 2032 (%)',(id)=>v(id,'oat'),-1,1],['Pouvoir d\'achat (% cumulé)',(id)=>v(id,'pa'),1,1],['Pauvreté 2032 (%)',(id)=>v(id,'pov'),-1,1],
+  ['Inégalités (Gini)',(id)=>v(id,'gini'),-1,1],['Tension sociale moy.',(id)=>avg(res[id].soc),-1,0],['GES 2032 (Mt)',(id)=>v(id,'co2'),-1,0]];
+ const best=cols.map((c)=>{const vals=SC.map((s)=>c[1](s.id));if(c[2]===0){let bi=0;vals.forEach((x,i)=>{if(Math.abs(x-2)<Math.abs(vals[bi]-2))bi=i;});return bi;}let bi=0;vals.forEach((x,i)=>{if(x*c[2]>vals[bi]*c[2])bi=i;});return bi;});
+ let h='<thead><tr><th>Scénario</th>'+cols.map((c)=>'<th>'+esc(c[0])+'</th>').join('')+'</tr></thead><tbody>';
+ SC.forEach((s,si)=>{h+='<tr data-id="'+s.id+'" class="'+(st.sel===s.id?'on':'')+'"><td><i style="background:'+col(s.id)+'"></i>'+esc(s.sh)+'</td>'+cols.map((c,ci)=>'<td class="'+(best[ci]===si?'best':'')+'">'+fr(c[1](s.id),c[3])+'</td>').join('')+'</tr>';});
+ $('#cmp').innerHTML=h+'</tbody>';
+}
+function initOn(){for(const k of Object.keys(M))if(k!=='ia')for(const m of M[k])st.on[m.id]=true;}
+function bind(){
+ $('#shock').innerHTML=Object.keys(SHOCKS).map((k)=>'<option value="'+k+'">'+esc(SHOCKS[k].n)+'</option>').join('');
+ $('#ballots').addEventListener('click',(e)=>{const b=e.target.closest('.ballot');if(!b)return;st.sel=b.dataset.id;render();});
+ $('#tabs').addEventListener('click',(e)=>{const b=e.target.closest('.tab');if(!b)return;st.ind=b.dataset.k;renderTabs();drawChart();});
+ const rg=$('#respect');rg.addEventListener('input',()=>{st.respect=+rg.value;rg.style.setProperty('--p',rg.value+'%');$('#respectOut').textContent=rg.value+' %';run();});
+ $('#shock').addEventListener('change',(e)=>{st.shock=e.target.value;run();});
+ $('#sens').addEventListener('change',(e)=>{st.sens=+e.target.value;run();});
+ $('#mlist').addEventListener('change',(e)=>{const c=e.target.closest('input[data-m]');if(!c)return;st.on[c.dataset.m]=c.checked;run();});
+ $('#mbtns').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.prio){st.prio=b.dataset.prio;run();return;}if(b.dataset.all){for(const m of M[st.sel])st.on[m.id]=b.dataset.all==='1';run();}});
+ $('#cmp').addEventListener('click',(e)=>{const r=e.target.closest('tr[data-id]');if(!r)return;st.sel=r.dataset.id;render();});
+ const s=$('#chart');
+ const pick=(e)=>{const g=s._geo;if(!g)return;const r=s.getBoundingClientRect(),x=e.clientX-r.left;const i=Math.round((x-g.m.l)/g.pw*N);const ni=(x<g.m.l-10||x>g.m.l+g.pw+10)?-1:Math.max(0,Math.min(N,i));if(ni!==hoverI){hoverI=ni;drawChart();}};
+ s.addEventListener('pointermove',pick);s.addEventListener('pointerdown',pick);
+ s.addEventListener('pointerleave',()=>{hoverI=-1;drawChart();});
+ s.addEventListener('click',(e)=>{const l=e.target.closest('text.lab');if(l){st.sel=l.dataset.id;render();}});
+ s.addEventListener('keydown',(e)=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();hoverI=hoverI<0?N:Math.max(0,Math.min(N,hoverI+(e.key==='ArrowRight'?1:-1)));drawChart();}});
+ s.addEventListener('blur',()=>{hoverI=-1;drawChart();});
+ const ro=new ResizeObserver(()=>drawChart());ro.observe($('#fig'));
+}
+initOn();bind();run();
+}
+</script>
+</body>
+</html>
